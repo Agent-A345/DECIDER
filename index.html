@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Maker — Choose Your Fate</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Background grid decoration -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">DECIDE<em>r</em></span>
+      </div>
+      <!-- Mode Toggle -->
+      <div class="mode-toggle" role="tablist" aria-label="Choose mode">
+        <button class="toggle-btn active" id="btn-wheel" role="tab" aria-selected="true" data-mode="wheel">
+          <span class="toggle-icon">◎</span> Spin Wheel
+        </button>
+        <button class="toggle-btn" id="btn-matrix" role="tab" aria-selected="false" data-mode="matrix">
+          <span class="toggle-icon">◈</span> Decision Matrix
+        </button>
+        <div class="toggle-slider" aria-hidden="true"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App -->
+  <main class="app-container">
+
+    <!-- ===================== WHEEL MODE ===================== -->
+    <section class="mode-panel" id="panel-wheel" role="tabpanel" aria-labelledby="btn-wheel">
+      <div class="panel-layout wheel-layout">
+
+        <!-- Left: Controls -->
+        <div class="wheel-controls card">
+          <h2 class="card-title">OPTIONS</h2>
+          <p class="card-subtitle">Add up to 12 choices. The wheel decides.</p>
+
+          <div class="option-input-row">
+            <input type="text" id="wheel-input" class="text-input" placeholder="Enter an option…" maxlength="30" autocomplete="off" />
+            <button class="btn-icon" id="wheel-add-btn" title="Add option" aria-label="Add option">+</button>
+          </div>
+
+          <ul class="option-list" id="wheel-option-list" aria-label="Wheel options">
+            <!-- Items injected by JS -->
+          </ul>
+
+          <div class="controls-footer">
+            <button class="btn-ghost btn-sm" id="wheel-clear-btn">Clear All</button>
+            <span class="option-count"><span id="option-count-num">0</span>/12</span>
+          </div>
+
+          <!-- History -->
+          <div class="history-section">
+            <h3 class="history-title">SPIN HISTORY</h3>
+            <ul class="history-list" id="wheel-history-list">
+              <li class="history-empty">No spins yet.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right: Wheel Canvas -->
+        <div class="wheel-stage">
+          <div class="wheel-wrapper">
+            <div class="wheel-pointer" aria-hidden="true">▼</div>
+            <canvas id="wheel-canvas" width="460" height="460" aria-label="Decision wheel"></canvas>
+          </div>
+          <button class="btn-spin" id="spin-btn" aria-label="Spin the wheel">
+            <span class="spin-label">SPIN</span>
+            <span class="spin-sub">your fate</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== MATRIX MODE ===================== -->
+    <section class="mode-panel hidden" id="panel-matrix" role="tabpanel" aria-labelledby="btn-matrix">
+      <div class="panel-layout matrix-layout">
+
+        <!-- Step 1: Criteria -->
+        <div class="card criteria-card">
+          <h2 class="card-title">STEP 1 — CRITERIA</h2>
+          <p class="card-subtitle">Define what matters. Weights must total 100%.</p>
+
+          <div class="criteria-input-row">
+            <input type="text" id="criteria-name-input" class="text-input" placeholder="Criterion (e.g. Cost)" maxlength="20" />
+            <input type="number" id="criteria-weight-input" class="text-input weight-input" placeholder="%" min="1" max="100" />
+            <button class="btn-icon" id="criteria-add-btn" aria-label="Add criterion">+</button>
+          </div>
+
+          <ul class="criteria-list" id="criteria-list" aria-label="Criteria list">
+          </ul>
+
+          <div class="weight-bar-wrapper">
+            <div class="weight-bar">
+              <div class="weight-bar-fill" id="weight-bar-fill"></div>
+            </div>
+            <span class="weight-total" id="weight-total">0% used</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Options -->
+        <div class="card options-card">
+          <h2 class="card-title">STEP 2 — OPTIONS</h2>
+          <p class="card-subtitle">What are you choosing between?</p>
+
+          <div class="option-input-row">
+            <input type="text" id="matrix-option-input" class="text-input" placeholder="Option name (e.g. Paris)" maxlength="25" />
+            <button class="btn-icon" id="matrix-option-add-btn" aria-label="Add option">+</button>
+          </div>
+
+          <ul class="option-list" id="matrix-option-list" aria-label="Matrix options">
+          </ul>
+        </div>
+
+        <!-- Step 3: Score Table -->
+        <div class="card score-card">
+          <h2 class="card-title">STEP 3 — SCORE</h2>
+          <p class="card-subtitle">Rate each option per criterion (1–10).</p>
+
+          <div class="score-table-wrapper">
+            <table class="score-table" id="score-table" aria-label="Scoring matrix">
+              <thead id="score-thead"></thead>
+              <tbody id="score-tbody"></tbody>
+            </table>
+          </div>
+
+          <button class="btn-primary" id="calculate-btn">
+            <span>CALCULATE WINNER</span>
+          </button>
+        </div>
+
+        <!-- Results -->
+        <div class="card result-card hidden" id="result-card">
+          <h2 class="card-title">VERDICT</h2>
+          <div class="result-content" id="result-content"></div>
+          <div class="result-breakdown" id="result-breakdown"></div>
+          <button class="btn-ghost btn-sm" id="reset-matrix-btn">Reset Matrix</button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Celebration Overlay -->
+  <div class="celebration-overlay hidden" id="celebration-overlay" aria-live="polite">
+    <div class="celebration-inner">
+      <div class="celebration-winner" id="celebration-winner"></div>
+      <p class="celebration-sub">was chosen by the wheel!</p>
+      <button class="btn-ghost" id="celebration-close">Dismiss</button>
+    </div>
+    <canvas id="confetti-canvas"></canvas>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
